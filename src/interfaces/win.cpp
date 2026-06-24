@@ -20,9 +20,9 @@ vector<Interface> get_interfaces()
     if (ret != NO_ERROR)
     {
         cout << "Error in fetching interfaces" << endl;
+        free(interfaces);
         return ifaces;
     }
-    int idx = 0;
     for (IP_ADAPTER_ADDRESSES *temp = interfaces; temp; temp = temp->Next)
     {
         Interface iface;
@@ -32,6 +32,7 @@ vector<Interface> get_interfaces()
         inet_ntop(AF_INET, &ip_parts, iface.ip, INET_ADDRSTRLEN);
         ifaces.push_back(iface);
     }
+    free(interfaces);
     return ifaces;
 }
 
