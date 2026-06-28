@@ -13,8 +13,7 @@ struct Interface
 {
     std::wstring name;
     char ip[INET_ADDRSTRLEN];
-    std::string gateway;
-    std::string subnet;
+    int prefixLength;
 };
 
 std::vector<Interface> get_interfaces();

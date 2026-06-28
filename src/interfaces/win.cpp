@@ -25,11 +25,28 @@ vector<Interface> get_interfaces()
     }
     for (IP_ADAPTER_ADDRESSES *temp = interfaces; temp; temp = temp->Next)
     {
+        if (temp->FirstUnicastAddress == nullptr)
+            continue;
+
+        if (temp->FirstUnicastAddress->Address.lpSockaddr == nullptr)
+            continue;
+
+        if (temp->FirstUnicastAddress->Address.lpSockaddr->sa_family != AF_INET)
+            continue;
+
+        IP_PREFIX_ORIGIN prefixOrigin = temp->FirstUnicastAddress->PrefixOrigin;
+        if (prefixOrigin != IP_PREFIX_ORIGIN::IpPrefixOriginDhcp &&
+            prefixOrigin != IP_PREFIX_ORIGIN::IpPrefixOriginManual)
+        {
+            continue;
+        }
+
         Interface iface;
         iface.name = temp->FriendlyName;
         SOCKADDR_IN *ip = (SOCKADDR_IN *)temp->FirstUnicastAddress->Address.lpSockaddr;
         in_addr ip_parts = ip->sin_addr;
         inet_ntop(AF_INET, &ip_parts, iface.ip, INET_ADDRSTRLEN);
+        iface.prefixLength = temp->FirstUnicastAddress->OnLinkPrefixLength;
         ifaces.push_back(iface);
     }
     free(interfaces);
@@ -39,9 +56,11 @@ vector<Interface> get_interfaces()
 void display_interfaces()
 {
     vector<Interface> ifaces = get_interfaces();
+    cout << "Interfaces:" << endl;
     for (auto i = ifaces.cbegin(); i != ifaces.cend(); i++)
     {
-        wcout << (*i).name << endl;
-        cout << (*i).ip << endl;
+        wcout << "   Name: " << (*i).name << endl;
+        cout << "   IP: " << (*i).ip << endl;
+        cout << "   Prefix Length: " << (*i).prefixLength << endl;
     }
 }
