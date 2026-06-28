@@ -12,10 +12,12 @@
 struct Interface
 {
     std::wstring name;
-    char ip[INET_ADDRSTRLEN];
+    in_addr ip;
     int prefixLength;
 };
 
 std::vector<Interface> get_interfaces();
 
 void display_interfaces();
+
+std::string send_arp(in_addr destIp, in_addr srcIp);
